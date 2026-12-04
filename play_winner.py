@@ -3,7 +3,7 @@ import os
 import pickle
 import pygame
 
-from flappy_bird import BIRD_IMG, PIPE_IMG, BASE_IMG, BG_IMG, CLOUD_IMG, Bird, Pipe, Base, Cloud
+from flappy_bird import BIRD_IMG, Bird, Pipe, Base, Cloud
 from flappy_bird_neat import draw_window, SCREEN_WIDTH, SCREEN_HEIGHT, BASE_HEIGHT
 
 

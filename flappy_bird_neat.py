@@ -3,10 +3,7 @@ import os
 import pickle
 import pygame
 
-from flappy_bird import (
-    BIRD_IMG, PIPE_IMG, BASE_IMG, BG_IMG, CLOUD_IMG,
-    Bird, Pipe, Base, Cloud
-)
+from flappy_bird import BIRD_IMG, BG_IMG, Bird, Pipe, Base, Cloud
 
 # Costanti per il gioco
 SCREEN_WIDTH = 500

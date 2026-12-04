@@ -29,7 +29,11 @@ PIPE_IMG = pygame.transform.scale(pygame.image.load(os.path.join(image_path, "pi
 BASE_IMG = pygame.transform.scale(pygame.image.load(os.path.join(image_path, "base.png")), (SCREEN_WIDTH, BASE_HEIGHT))
 BG_IMG = pygame.transform.scale(pygame.image.load(os.path.join(image_path, "bg.png")), (SCREEN_WIDTH, SCREEN_HEIGHT))
 CLOUD_IMG = pygame.transform.scale(pygame.image.load(os.path.join(image_path, "cloud.png")), (100, 50))
-                  
+
+SCORE_FONT = pygame.font.SysFont("comicsans", 50)
+GAME_OVER_FONT = pygame.font.SysFont("comicsans", 70)
+RESTART_FONT = pygame.font.SysFont("comicsans", 30)
+
 # Classi per il gioco
 class Bird:
     IMGS = BIRD_IMG
@@ -44,7 +48,6 @@ class Bird:
         self.tick_count = 0
         self.vel = 0
         self.height = self.y
-        self.img_count = 0
         self.img = self.IMGS
 
     def jump(self):
@@ -71,8 +74,6 @@ class Bird:
                 self.tilt -= self.ROT_VEL
 
     def draw(self, win):
-        self.img_count += 1
-
         rotated_image = pygame.transform.rotate(self.img, self.tilt)
         new_rect = rotated_image.get_rect(center=self.img.get_rect(topleft=(self.x, self.y)).center)
         win.blit(rotated_image, new_rect.topleft)
@@ -168,17 +169,14 @@ def draw_window(win, bird, pipes, base, clouds, score, game_over=False):
     base.draw(win)
     bird.draw(win)
     
-    score_font = pygame.font.SysFont("comicsans", 50)
-    text = score_font.render(str(score), 1, WHITE)
+    text = SCORE_FONT.render(str(score), 1, WHITE)
     win.blit(text, (SCREEN_WIDTH / 2 - text.get_width() / 2, 50))
     
     if game_over:
-        game_over_font = pygame.font.SysFont("comicsans", 70)
-        game_over_text = game_over_font.render("Game Over", 1, WHITE)
+        game_over_text = GAME_OVER_FONT.render("Game Over", 1, WHITE)
         win.blit(game_over_text, (SCREEN_WIDTH / 2 - game_over_text.get_width() / 2, SCREEN_HEIGHT / 2 - game_over_text.get_height() / 2))
 
-        restart_font = pygame.font.SysFont("comicsans", 30)
-        restart_text = restart_font.render("Premi R per rigiocare", 1, WHITE)
+        restart_text = RESTART_FONT.render("Premi R per rigiocare", 1, WHITE)
         win.blit(restart_text, (SCREEN_WIDTH / 2 - restart_text.get_width() / 2, SCREEN_HEIGHT / 2 + game_over_text.get_height() / 2 + 10))
     
     pygame.display.update()
@@ -205,7 +203,6 @@ def main():
                 if event.key == pygame.K_SPACE and not game_over:
                     bird.jump()
                 if event.key == pygame.K_r and game_over:
-                    # Restart the game
                     bird = Bird(230, 350)
                     pipes = [Pipe(600)]
                     clouds = [Cloud() for _ in range(3)]
