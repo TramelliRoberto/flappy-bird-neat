@@ -2,7 +2,7 @@
 
 Clone di Flappy Bird in pygame e un'IA che impara a giocarci con l'algoritmo genetico NEAT.
 
-- `flappy_bird.py` - il gioco normale (spazio per saltare, R per ricominciare)
+- `flappy_bird.py` - il gioco normale (spazio per saltare, R per ricominciare), il record resta salvato in `record.txt`
 - `flappy_bird_neat.py` - allena la popolazione, alla fine salva il migliore in `winner.pkl`
 - `play_winner.py` - fa giocare l'uccello migliore salvato
 

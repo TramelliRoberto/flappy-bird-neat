@@ -22,6 +22,7 @@ BLACK = (0, 0, 0)
 # Ottiene il percorso corrente del file Python
 current_path = os.path.dirname(__file__)
 image_path = os.path.join(current_path, "imgs")
+RECORD_FILE = os.path.join(current_path, "record.txt")
 
 # Carica e ridimensiona le immagini
 BIRD_IMG = pygame.transform.scale(pygame.image.load(os.path.join(image_path, "bird.png")), (BIRD_WIDTH, BIRD_HEIGHT))
@@ -33,6 +34,19 @@ CLOUD_IMG = pygame.transform.scale(pygame.image.load(os.path.join(image_path, "c
 SCORE_FONT = pygame.font.SysFont("comicsans", 50)
 GAME_OVER_FONT = pygame.font.SysFont("comicsans", 70)
 RESTART_FONT = pygame.font.SysFont("comicsans", 30)
+
+def carica_record():
+    try:
+        with open(RECORD_FILE) as f:
+            return int(f.read().strip() or 0)
+    except (FileNotFoundError, ValueError):
+        return 0
+
+
+def salva_record(record):
+    with open(RECORD_FILE, "w") as f:
+        f.write(str(record))
+
 
 # Classi per il gioco
 class Bird:
@@ -157,28 +171,31 @@ class Cloud:
     def draw(self, win):
         win.blit(CLOUD_IMG, (self.x, self.y))
 
-def draw_window(win, bird, pipes, base, clouds, score, game_over=False):
+def draw_window(win, bird, pipes, base, clouds, score, game_over=False, record=0):
     win.blit(BG_IMG, (0, 0))
-    
+
     for cloud in clouds:
         cloud.draw(win)
-    
+
     for pipe in pipes:
         pipe.draw(win)
-    
+
     base.draw(win)
     bird.draw(win)
-    
+
     text = SCORE_FONT.render(str(score), 1, WHITE)
     win.blit(text, (SCREEN_WIDTH / 2 - text.get_width() / 2, 50))
-    
+
+    record_text = RESTART_FONT.render(f"Record: {record}", 1, WHITE)
+    win.blit(record_text, (10, 10))
+
     if game_over:
         game_over_text = GAME_OVER_FONT.render("Game Over", 1, WHITE)
         win.blit(game_over_text, (SCREEN_WIDTH / 2 - game_over_text.get_width() / 2, SCREEN_HEIGHT / 2 - game_over_text.get_height() / 2))
 
         restart_text = RESTART_FONT.render("Premi R per rigiocare", 1, WHITE)
         win.blit(restart_text, (SCREEN_WIDTH / 2 - restart_text.get_width() / 2, SCREEN_HEIGHT / 2 + game_over_text.get_height() / 2 + 10))
-    
+
     pygame.display.update()
 
 def main():
@@ -188,12 +205,13 @@ def main():
     clouds = [Cloud() for _ in range(3)]
     score = 0
     clock = pygame.time.Clock()
-    
+
     win = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     pygame.display.set_caption("Flappy Bird")
-    
+
     run = True
     game_over = False
+    record = carica_record()
     while run:
         clock.tick(30)
         for event in pygame.event.get():
@@ -212,37 +230,41 @@ def main():
         if not game_over:
             bird.move()
             base.move()
-            
+
             for cloud in clouds:
                 cloud.move()
-            
+
             rem = []
             add_pipe = False
             for pipe in pipes:
                 if pipe.collide(bird):
                     game_over = True
-                
+
                 if pipe.x + pipe.PIPE_TOP.get_width() < 0:
                     rem.append(pipe)
-                
+
                 if not pipe.passed and pipe.x < bird.x:
                     pipe.passed = True
                     add_pipe = True
-                
+
                 pipe.move()
-            
+
             if add_pipe:
                 score += 1
                 pipes.append(Pipe(SCREEN_WIDTH))
-            
+
             for r in rem:
                 pipes.remove(r)
-            
+
             if bird.y + bird.img.get_height() >= SCREEN_HEIGHT - BASE_HEIGHT or bird.y < 0:
                 game_over = True
 
-        draw_window(win, bird, pipes, base, clouds, score, game_over)
-    
+            if game_over and score > record:
+                record = score
+                salva_record(record)
+
+        draw_window(win, bird, pipes, base, clouds, score, game_over, record)
+
     pygame.quit()
 
 if __name__ == "__main__":

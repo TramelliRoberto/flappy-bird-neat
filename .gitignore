@@ -5,3 +5,4 @@ venv/
 .vscode/
 *.log
 neat-checkpoint-*
+record.txt
